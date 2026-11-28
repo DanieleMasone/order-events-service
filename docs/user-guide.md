@@ -122,6 +122,8 @@ GitHub Pages must be configured to use **GitHub Actions** as the Pages source.
 
 ## CI Validation
 
+Start Docker before running Maven verification. Testcontainers starts and removes its own PostgreSQL and Kafka instances, so the Compose stack is optional for verification.
+
 Run the same checks locally before pushing:
 
 ```bash
@@ -136,7 +138,7 @@ CI also verifies that the generated Pages artifact contains the landing page, us
 
 ### Docker Not Running
 
-`docker compose config` or Testcontainers-backed tests may fail if Docker Desktop or the Docker daemon is not running. Start Docker and rerun the command.
+Maven verification fails if Testcontainers cannot reach Docker. Start Docker Desktop or the Docker daemon, confirm that `docker info` can reach the engine, and rerun verification.
 
 ### Kafka Unavailable
 

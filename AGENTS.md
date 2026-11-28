@@ -117,12 +117,15 @@ Prefer behavior-focused tests over broad brittle coverage. The suite should cove
 - Kafka producer interaction
 - consumer idempotency and duplicate handling
 - retry and DLT configuration
-- repository persistence with Testcontainers when Docker is available
+- repository persistence and Flyway migrations with PostgreSQL Testcontainers
+- broker-backed Kafka publication, consumption, duplicate replay, and dead-letter delivery
 - application context startup
 - OpenAPI export and static documentation generation
 - landing page documentation links
 
 Do not add Arquillian unless there is a clear Java EE/Jakarta EE container-managed testing requirement. This is a Spring Boot service, so Spring Boot Test, MockMvc, Mockito, and Testcontainers are the appropriate default tools.
+
+Keep Docker-backed tests mandatory in Maven verification. Keep the Kafka test image aligned with Docker Compose. Use bounded polling for asynchronous behavior and verify committed offsets before asserting that replay completed.
 
 ## Code Style Rules
 
@@ -252,5 +255,6 @@ Use Maven 3.10.0 through the Maven Wrapper
 
 Keep `.mvn/wrapper/maven-wrapper.properties` versioned.
 Do not commit `maven-wrapper.jar`.
+Keep `mvnw` checked out with LF line endings so Linux Docker builds can execute it from Windows worktrees.
 
 Use `./mvnw clean verify` as the standard verification command.

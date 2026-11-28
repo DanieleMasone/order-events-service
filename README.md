@@ -16,7 +16,7 @@ For API examples, platform-specific commands, generated output paths, and troubl
 - At-least-once delivery with atomic consumer deduplication in `processed_events`
 - Three delivery attempts with fixed backoff, followed by routing to `order.created.v1.dlt`
 - Runtime OpenAPI support plus generated static API documentation
-- PostgreSQL integration tests with Testcontainers and behavior-focused Kafka tests
+- PostgreSQL and Kafka integration tests with Testcontainers
 - Docker Compose, a non-root container image, JaCoCo, GitHub Actions, and GitHub Pages
 
 ## Architecture
@@ -82,7 +82,7 @@ Local generated outputs include `target/pages/docs/index.html`, `target/pages/op
 
 ## Testing
 
-`./mvnw clean verify` runs service, web, mapping, Kafka producer/consumer, retry/DLT, idempotency, application-context, OpenAPI, and documentation-artifact tests. Repository behavior and Flyway migrations are exercised against PostgreSQL with Testcontainers. Kafka collaboration and error-handler behavior are tested without starting a real broker; the suite does not claim broker-backed end-to-end coverage.
+`./mvnw clean verify` requires a running Docker engine. Testcontainers exercise Flyway migrations and persistence on PostgreSQL, then verify order event publication, consumption, duplicate replay, and dead-letter delivery with a real Kafka broker. Unit tests verify the retry attempt count. Verification fails if the required containers cannot start.
 
 JaCoCo writes its HTML report to `target/site/jacoco/index.html` and Maven copies it into the Pages artifact.
 

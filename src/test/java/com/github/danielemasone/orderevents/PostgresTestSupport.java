@@ -9,7 +9,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 /**
  * Shared PostgreSQL Testcontainer configuration for tests that need the production Flyway schema.
  */
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 public abstract class PostgresTestSupport {
 
     @Container
