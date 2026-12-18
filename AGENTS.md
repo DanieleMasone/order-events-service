@@ -19,6 +19,29 @@ Runtime flow:
 
 The current design intentionally does not implement a transactional outbox. Treat that as a deliberate scope boundary, not a missing feature.
 
+## Architecture Fitness Tests
+
+`ArchitectureTest` checks production bytecode with Enterprise Architecture Rules 1.0.0 and ArchUnit, including the generated MapStruct implementation. Maven Surefire runs it during `./mvnw clean verify`. To run it independently, use `./mvnw -Dtest=ArchitectureTest test`.
+
+The layer rule requires each package selector and assigns every service package to one layer. Same-layer dependencies are allowed. The following table lists the permitted direct dependencies between layers. Package names are relative to `com.github.danielemasone.orderevents`.
+
+| Layer | Package ownership | May depend on |
+| --- | --- | --- |
+| Bootstrap and configuration | Exact root and exact `config` | None |
+| REST | Exact `api` | API DTO, Application |
+| API DTO | `api.dto` and descendants | Domain |
+| Application | `application` and descendants | API DTO, Domain, Mapping, Persistence |
+| Domain | `domain` and descendants | None |
+| Kafka | `infrastructure.kafka` and descendants | Application, Domain, Persistence |
+| Mapping | `infrastructure.mapping` and descendants | API DTO, Domain, Persistence |
+| Persistence | `infrastructure.persistence` and descendants | Domain |
+
+`OrderService` accepts and returns API DTOs, uses MapStruct for conversions, and writes via the JPA repository inside its transaction. The Kafka consumer uses the idempotency repository directly. Keep these dependencies explicit when reviewing changes to the layer rules.
+
+The domain may use only domain and `java.*` types. Application code publishes through the `EventPublisher` interface, whose dependencies are limited to domain and `java.*` types. Direct Apache Kafka, Spring Kafka, and Spring Boot Kafka dependencies belong in `infrastructure.kafka`.
+
+When adding a production package, assign it to a layer and justify each new cross-layer direction. Keep required selectors and generated classes in scope. Use a separate rule only for a distinct invariant, and prove a new rule can detect a representative violation. Never weaken a rule or exclude a class to hide a regression.
+
 ## Tech Stack
 
 - Java 21

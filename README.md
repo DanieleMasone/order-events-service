@@ -16,6 +16,7 @@ For API examples, platform-specific commands, generated output paths, and troubl
 - At-least-once delivery with atomic consumer deduplication in `processed_events`
 - Three delivery attempts with fixed backoff, followed by routing to `order.created.v1.dlt`
 - Runtime OpenAPI support plus generated static API documentation
+- Static architecture fitness tests for package dependencies and framework isolation
 - PostgreSQL and Kafka integration tests with Testcontainers
 - Docker Compose, a non-root container image, JaCoCo, GitHub Actions, and GitHub Pages
 
@@ -82,7 +83,9 @@ Local generated outputs include `target/pages/docs/index.html`, `target/pages/op
 
 ## Testing
 
-`./mvnw clean verify` requires a running Docker engine. Testcontainers exercise Flyway migrations and persistence on PostgreSQL, then verify order event publication, consumption, duplicate replay, and dead-letter delivery with a real Kafka broker. Unit tests verify the retry attempt count. Verification fails if the required containers cannot start.
+The architecture fitness tests use Enterprise Architecture Rules 1.0.0 at Maven test scope. They check compiled bytecode without starting Spring or containers. The tests enforce package ownership and allowed dependency directions, keep controllers on the application and DTO boundary, restrict the domain to its own types and `java.*` types, and confine Kafka APIs to the Kafka adapter. The `EventPublisher` interface uses only domain and `java.*` types. [Library repository](https://github.com/DanieleMasone/enterprise-architecture-rules) · [Maven Central](https://central.sonatype.com/artifact/io.github.danielemasone/enterprise-architecture-rules/1.0.0)
+
+`./mvnw clean verify` runs the architecture tests and requires a running Docker-compatible engine for runtime integration tests. Testcontainers exercise Flyway migrations and persistence on PostgreSQL, then verify order event publication, consumption, duplicate replay, and dead-letter delivery with a real Kafka broker. Unit tests verify the retry attempt count. Verification fails if the required containers cannot start.
 
 JaCoCo writes its HTML report to `target/site/jacoco/index.html` and Maven copies it into the Pages artifact.
 

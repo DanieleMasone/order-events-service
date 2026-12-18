@@ -27,6 +27,7 @@
         <springdoc.version>3.1.1</springdoc.version>
         <commonmark.version>0.30.0</commonmark.version>
         <openapi-generator.version>7.22.0</openapi-generator.version>
+        <enterprise-architecture-rules.version>1.0.0</enterprise-architecture-rules.version>
     </properties>
 
     <dependencies>
@@ -88,6 +89,12 @@
             <groupId>org.commonmark</groupId>
             <artifactId>commonmark</artifactId>
             <version>${commonmark.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.danielemasone</groupId>
+            <artifactId>enterprise-architecture-rules</artifactId>
+            <version>${enterprise-architecture-rules.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

@@ -3,8 +3,8 @@
 ## Prerequisites
 
 - Java 21
-- Docker
-- Docker Compose
+- Docker or a Docker-compatible runtime such as Podman
+- Docker Compose or a Compose provider for local stack commands
 - Maven Wrapper from this repository
 
 ## Local Development
@@ -122,7 +122,22 @@ GitHub Pages must be configured to use **GitHub Actions** as the Pages source.
 
 ## CI Validation
 
-Start Docker before running Maven verification. Testcontainers starts and removes its own PostgreSQL and Kafka instances, so the Compose stack is optional for verification.
+Run the static architecture tests on their own with Maven. They check package boundaries, domain dependencies, and Kafka isolation without starting Spring or containers.
+
+```bash
+./mvnw -Dtest=ArchitectureTest test
+```
+
+Full Maven verification runs the architecture checks alongside mandatory PostgreSQL and Kafka integration tests. Start a Docker-compatible runtime before running it. Testcontainers starts its own PostgreSQL and Kafka instances, so the Compose stack is optional for verification.
+
+On macOS with Podman, start your Podman machine and set these variables in the terminal running Maven. If you have multiple machines, pass the active machine's name to `podman machine inspect`.
+
+```bash
+export DOCKER_HOST="unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')"
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
+```
+
+For rootless Podman, also run `export TESTCONTAINERS_RYUK_DISABLED=true` in that terminal. After verification, check for leftover test containers with `podman ps -a --filter label=org.testcontainers` and remove any resources left by your run. [Testcontainers Podman configuration](https://java.testcontainers.org/supported_docker_environment/#podman)
 
 Run the same checks locally before pushing:
 
@@ -136,9 +151,9 @@ CI also verifies that the generated Pages artifact contains the landing page, us
 
 ## Troubleshooting
 
-### Docker Not Running
+### Container Runtime Unavailable
 
-Maven verification fails if Testcontainers cannot reach Docker. Start Docker Desktop or the Docker daemon, confirm that `docker info` can reach the engine, and rerun verification.
+Maven verification fails if Testcontainers cannot reach the container engine. Start the engine and confirm that `docker info` or `podman info` can reach it. For Podman, verify that the Maven terminal has the socket variables from the CI validation instructions before rerunning verification.
 
 ### Kafka Unavailable
 
