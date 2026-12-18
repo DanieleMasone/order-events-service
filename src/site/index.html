@@ -90,7 +90,7 @@
         <div class="cards">
           <article class="card"><h3>Idempotency</h3><p>PostgreSQL atomically inserts each <code>eventId</code>. A conflict means the delivery is already complete and becomes a successful no-op.</p></article>
           <article class="card"><h3>Retry and DLT</h3><p>Listener failures propagate to Spring Kafka retry and then to <code>order.created.v1.dlt</code> after attempts are exhausted.</p></article>
-          <article class="card"><h3>Build gates</h3><p>Maven verifies event delivery with Kafka and PostgreSQL containers and generates API documentation and coverage.</p></article>
+          <article class="card"><h3>Build gates</h3><p>Maven checks package boundaries, verifies event delivery with Kafka and PostgreSQL containers, and generates API documentation and coverage.</p></article>
         </div>
       </div>
     </section>
